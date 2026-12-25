@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>El ramo vivo</title>
+<meta name="description" content="Un recordatorio diario para cuidar tu ramo: cortar el tallo y cambiar el agua.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600&family=Instrument+Serif&display=swap">
+<style>
+:root{color-scheme:light;--ink:#161614;--soft:#4c4b45;--card:#f3f2ee;--line:#dcdad3;--serif:"Instrument Serif","Times New Roman",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arimo,Arial,sans-serif}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;line-height:1.05;margin:0;text-wrap:balance}
+button,.btn{font:inherit;color:inherit;background:none;border:1px solid var(--ink);min-height:46px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border-radius:99px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+svg.l{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+header{flex:none;position:relative;display:flex;justify-content:center;align-items:center;padding:6px 16px;transition:opacity .25s}
+h1{font-size:20px;letter-spacing:0}
+#burger{position:absolute;right:8px;border:0;width:44px;padding:0}
+#burger svg{width:26px}
+.caring header{opacity:0;visibility:hidden}
+
+main{flex:1;min-height:0}
+#stage{height:100%;display:grid;grid-template:minmax(0,1fr) auto auto auto auto/minmax(0,1fr);justify-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
+#fit{position:relative;container-type:size;width:100vw;height:100%;display:grid;place-items:center;overflow:hidden}
+#pic{width:min(98cqw,93.4cqh);aspect-ratio:1325/1418;position:relative}
+#pic::before{content:"";position:absolute;left:42%;top:94.5%;width:30%;height:4.5%;background:radial-gradient(closest-side,rgb(40 38 30/.2),transparent);transform:translateX(var(--foot,0))}
+canvas{position:relative;width:100%;height:100%;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:1px dashed var(--ink);outline-offset:-8px}
+#hint{position:absolute;left:36%;bottom:-.6%;width:42%;height:9%;color:var(--soft);pointer-events:none;transition:opacity .5s;transform:translateX(calc(var(--foot,0%)*.71))}
+
+
+
+#timer{text-align:center;width:100%;max-width:460px;margin-top:8px}
+#timer p{margin:0}
+#mood{color:var(--soft);font-size:15px}
+#clock{font-size:clamp(42px,14vw,72px);line-height:1;white-space:nowrap;margin:0 0 8px;font-variant-numeric:lining-nums}
+#clock.long{font-size:clamp(36px,12vw,62px)}
+#care{min-height:56px;margin-top:12px;padding:9px 30px;border-color:transparent;background:var(--card);transition:background .3s,color .3s}
+.due #care{width:100%;max-width:340px;font-size:17px;background:var(--ink);color:#fff}
+
+#sim{width:100%;max-width:460px;margin-top:10px;font-size:14px}
+#sim div{display:flex;align-items:center;gap:12px}
+#sim .top{min-height:30px;gap:6px}
+#when{color:var(--soft);font-variant-numeric:tabular-nums}
+#sim button{border:0;min-height:44px;padding:0;flex:none}
+#sim #now{margin-left:auto;min-height:30px;text-decoration:underline;text-underline-offset:4px}
+#play{width:44px;margin-left:-10px}
+#play svg{width:20px;height:20px;fill:currentColor}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:1px;background:var(--ink)}
+input::-moz-range-track{height:1px;background:var(--ink)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--ink);border:0}
+input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:0}
+
+/* Paneles de cristal: Cuidados y Recordatorio */
+.info{position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;width:calc(100% - 24px);max-width:496px;max-height:calc(100% - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:28px;padding:14px 22px 26px;color:var(--ink);background:rgb(255 255 255/.9);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);box-shadow:0 18px 60px rgb(22 22 20/.28)}
+.info::backdrop{background:rgb(22 22 20/.12);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.info[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+.info[open]::backdrop{animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0}}
+.info .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.info .x{margin-right:-12px}
+h2{font-size:34px}
+h3{font-size:24px;margin-bottom:4px}
+.info p{margin:0}
+.info section{border-top:1px solid rgb(22 22 20/.16);padding-top:14px;margin-top:16px}
+.acts{display:grid;gap:10px;margin:18px 0 0}
+#skip{margin-bottom:-14px}
+.acts .main{background:var(--ink);color:#fff}
+
+/* Bienvenida: el mismo ramo, con la explicación en lugar de los controles */
+h1 button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:0;padding:0;min-height:44px;font:inherit;letter-spacing:inherit}
+#intro{display:none;width:100%;max-width:460px}
+.intro #intro{display:block}
+.intro :is(#timer,#care,#undo,#okay,#sim,#hint,#burger){display:none}
+/* el ramo ocupa todo lo que deja el texto; todo centrado */
+.intro #stage{grid-template:minmax(0,1fr) auto/minmax(0,1fr);row-gap:clamp(8px,2.5svh,28px);padding-bottom:clamp(20px,6svh,64px)}
+.intro #pic{width:min(100cqw,93.4cqh)}
+#intro{text-align:center}
+#intro>*{display:none}
+[data-step="1"] #s1,[data-step="2"] #s2,[data-step="ver"] #sver,[data-step="3"] #s3{display:block}
+#back{position:absolute;left:8px;border:0;width:44px;padding:0;display:none}
+#back svg{width:22px}
+.intro:not([data-step="1"]) #back{display:inline-flex}
+/* Elegir ramo: miniaturas; al tocar una crece y el fondo toma un tono muy claro del ramo */
+.intro[data-step="2"] #fit{display:none}
+.intro[data-step="2"] #stage{grid-template:minmax(0,1fr)/minmax(0,1fr);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.intro[data-step="2"] #intro{height:100%;max-width:600px;grid-area:1/1}
+[data-step="2"] #s2{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(12px,2.6svh,24px);padding-top:clamp(4px,2svh,20px)}
+#grid{display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:12px;max-height:640px}
+.cell{flex-direction:column;justify-content:flex-end;gap:4px;border:0;border-radius:24px;padding:4px 4px 10px;font:400 22px/1.1 var(--serif);transition:transform .15s}
+.cell:active{transform:scale(.97)}
+.cell[aria-current] span{border-bottom:1px solid var(--ink)}
+.cell img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+.intro[data-step="2"] .cell.sel img{view-transition-name:ramo}
+.intro[data-step="ver"]{background:var(--tint);transition:none}
+/* Carrusel: el ramo del centro es el 3D; los vecinos, su miniatura a 0,8 */
+#rail{position:absolute;inset:0;display:none;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#rail:active{cursor:grabbing}
+.intro[data-step="ver"] #rail{display:grid}
+.intro[data-step="ver"] #pic,#rail img{width:min(78cqw,93.4cqh);transform-origin:50% 96%;transition:none}
+.intro[data-step="ver"] #pic{z-index:1;pointer-events:none}
+#rail img{grid-area:1/1;aspect-ratio:1325/1418;pointer-events:none;will-change:transform}
+#sver :is(#vh,#vp){transition:opacity .15s}
+#sver.turn :is(#vh,#vp){opacity:0}
+#intro h2{font-size:clamp(30px,9.4vw,46px);line-height:1.02}
+#intro p{margin:clamp(10px,2svh,16px) auto 0;max-width:38ch;text-wrap:balance}
+#intro .go{min-height:52px;padding:9px 48px;margin-top:clamp(16px,3.4svh,30px);background:var(--ink);color:#fff}
+
+#opensim{border:0;padding:0;min-height:44px;margin:6px 0 -14px;gap:8px;font-size:14px;color:var(--soft)}
+#opensim svg{width:18px}
+.list{display:grid}
+.list button{border-radius:0;border:0;border-top:1px solid rgb(22 22 20/.16);justify-content:space-between;padding:0;min-height:62px;font:400 25px/1.1 var(--serif)}
+.list span{font:16px/1 "Helvetica Neue",Helvetica,Arimo,Arial,sans-serif;font-variant-numeric:tabular-nums}
+/* Hora: texto grande y, encima, el selector nativo del móvil, transparente */
+.time{position:relative;width:fit-content;min-height:48px;margin:10px auto 0;padding:0 14px;display:flex;align-items:center;justify-content:center;font:400 32px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.time span{padding-bottom:4px;border-bottom:1px solid var(--ink)}
+.time input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.time input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.kb .time:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+#intro #s3 h2,#hour h2{font-size:27px;line-height:1.1}
+#intro #s3 .go,#hour form button{width:fit-content;min-height:46px;margin:18px auto 0;padding:9px 26px;font-size:15px}
+#s3 .go{display:flex}
+.intro[data-step="3"] #pic{width:min(76cqw,84cqh)}
+#skip{border-color:transparent;background:none}
+#hour form button{display:flex;background:var(--ink);color:#fff}
+
+#pic{view-transition-name:ramo}
+header{view-transition-name:titulo}
+::view-transition-group(ramo){animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.7,.1,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+
+#hour :is(h2,p){text-wrap:balance}
+/* Modo cuidar: la home se va, el fondo cambia y cada paso tiene un solo botón */
+body{transition:background .9s}
+.caring{background:#f1eee7}
+#timer,#care,#undo,#sim,#okay{transition:opacity .45s .25s}
+.caring :is(#timer,#care,#undo,#sim,#okay){opacity:0;transition:opacity .2s}
+#pic{transform-origin:55% 96%;transition:transform 1s cubic-bezier(.4,0,.1,1)}
+.caring #fit{overflow:visible}
+.caring #pic{transform:translate(var(--tx),var(--ty)) scale(var(--s))}
+#dlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:none;color:var(--ink);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#step{cursor:default}
+#dlg::backdrop{background:none}
+#dx{position:absolute;right:12px;top:12px;height:44px;background:rgb(255 255 255/.85)}
+#step{position:absolute;inset:auto 0 0;margin:auto;max-width:420px;padding:0 24px calc(32px + env(safe-area-inset-bottom,0px));text-align:center}
+#step.in>*{animation:rise .55s both cubic-bezier(.2,.7,.2,1)}
+#step.in>:nth-child(2){animation-delay:.12s}#step.in>:nth-child(3){animation-delay:.2s}#step.in>:nth-child(4){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+#dots{display:flex;gap:8px;justify-content:center}
+#dots i{width:8px;height:8px;border-radius:9px;border:1px solid var(--ink);transition:width .3s,background .3s}
+#dots i.on{width:24px;background:var(--ink)}
+#dots i.did{background:var(--ink)}
+#sh{font-size:clamp(42px,13vw,60px);line-height:1;margin:18px 0 10px}
+#sp{margin:0 auto;max-width:30ch;text-wrap:balance;font-size:17px;line-height:1.45}
+#sw{--x:0px;position:relative;width:100%;max-width:340px;height:64px;margin:26px auto 0;border-radius:32px;background:rgb(22 22 20/.09);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#sw i{position:absolute;inset:0 auto 0 0;width:calc(var(--x) + 64px);border-radius:32px;background:var(--ink);z-index:1}
+#sw span{position:absolute;inset:0;display:grid;place-items:center;padding:0 16px 0 66px;font-size:17px;pointer-events:none}
+#sw button{position:absolute;z-index:3;left:4px;top:4px;width:56px;height:56px;min-height:0;padding:0;border:0;background:#fff;transform:translateX(var(--x));cursor:grab;touch-action:none}
+#sw button:focus-visible{outline-offset:-6px}
+#sw svg{width:24px;height:24px}
+#sw.free i,#sw.free button{transition:transform .25s,width .25s}
+#sw.ok span{z-index:2;color:#fff;padding:0 66px 0 16px}
+#sw.ok button{cursor:default}
+#okay{display:flex;align-items:center;gap:8px;min-height:56px;margin:12px 0 0;color:var(--soft)}
+#okay svg{width:20px}
+
+[tabindex="-1"]:focus{outline:none}
+html:not(.kb) :focus-visible{outline:none!important}   /* el borde de foco, solo con teclado */
+#dlg:not([open]){display:none}
+@keyframes up{from{transform:translateY(calc(100% + 24px))}}
+.x{border:0;width:44px;padding:0;flex:none}
+.x svg{width:20px}
+#undo{border:0;min-height:56px;margin-top:12px;padding:9px 20px;text-decoration:underline;text-underline-offset:4px}
+#stage.joy :is(#care,#okay){display:none}
+
+@media(min-width:820px){
+ .info{inset:0;margin:auto;max-width:460px;height:fit-content}
+ .info[open]{animation-name:pop}
+ header{padding:12px 32px}
+ #burger{right:24px}
+}
+@media(max-height:480px) and (min-aspect-ratio:1/1){ /* móvil en horizontal: ramo a un lado, texto al otro */
+ #stage{grid-template:minmax(0,1fr) auto auto auto minmax(0,1fr)/repeat(2,minmax(0,1fr));column-gap:24px;padding-bottom:12px}
+ #fit{grid-area:1/1/6/2;width:100%}
+ #timer{grid-area:2/2;margin:0}
+ #care,#undo,#okay{grid-area:3/2}
+ #sim{grid-area:4/2}
+ #clock{font-size:min(6vw,48px)}
+ #step{inset:0 0 0 50%;display:grid;align-content:center;justify-items:center;padding:0 24px}
+ #sh{font-size:42px;margin:12px 0 6px}
+ #sw{margin-top:16px}
+ .intro #fit{grid-area:1/1}
+ .intro #stage{grid-template:minmax(0,1fr)/repeat(2,minmax(0,1fr));align-items:center;column-gap:24px;padding-bottom:16px}
+ #intro{grid-area:1/2}
+ .intro[data-step="2"] #intro{max-width:none}
+ #rail{-webkit-mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+ #grid{grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr))}
+ #intro h2{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){.info[open],.info[open]::backdrop,#step.in>*{animation:none}#pic,body,.cell,#sw.free i,#sw.free button{transition:none}}
+</style></head><body class="intro" data-step="1">
+<script>try{if(localStorage.getItem('ramo-vivo-hola-3'))document.body.className=''}catch{}</script>
+
+<header>
+ <button id="back" aria-label="Volver"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+ <h1><button id="hello" aria-label="El ramo vivo, ver la explicación">El ramo vivo</button></h1>
+ <button id="burger" data-open="menu" aria-label="Menú" aria-haspopup="dialog"><svg class="l" viewBox="0 0 26 24" aria-hidden="true"><path d="M2 8h22M2 16h22"/></svg></button>
+</header>
+
+<main>
+<section id="stage">
+ <div id="fit"><div id="pic"><canvas id="cv" tabindex="0" role="img" aria-label="Ramo en 3D que gira al arrastrar o con las flechas"></canvas><svg id="hint" class="l" viewBox="0 0 140 32" aria-hidden="true"><path d="M8 7C14 20 40 27 70 27S126 20 132 7M5 16L8 7l8 5M135 16l-3-9-8 5"/></svg></div><div id="rail" tabindex="0" role="group" aria-roledescription="carrusel" aria-label="Ramos: desliza o usa las flechas para cambiar"></div></div>
+ <div id="intro">
+  <div id="s1"><h2 tabindex="-1">¿Tienes un ramo de flores que cuidar?</h2>
+   <p>Con esta web tendrás un recordatorio de cuándo cuidarlo todos los días. Elige la hora y disfruta de tus flores mucho más tiempo.</p>
+   <button id="start" class="go">Empezar</button></div>
+  <div id="s2"><h2 tabindex="-1">Elige tu ramo</h2><div id="grid"></div></div>
+  <div id="sver"><h2 id="vh" tabindex="-1" aria-live="polite"></h2><p id="vp"></p>
+   <button id="pick" class="go">Quiero este</button></div>
+  <form id="s3"><h2 tabindex="-1">¿A qué hora quieres el recordatorio?</h2>
+   <div class="time"><span aria-hidden="true"></span><input type="time" required aria-label="Hora del recordatorio"></div><button class="go"></button></form>
+ </div>
+ <div id="timer"><h2 id="clock" aria-live="polite"></h2><p id="mood"></p></div>
+ <button id="care">Cuidar el ramo</button>
+ <button id="undo" hidden>Deshacer</button>
+ <p id="okay" hidden><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></p>
+ <div id="sim" hidden>
+  <div class="top"><label for="hrs">Simulador</label><output id="when" for="hrs"></output><button id="now">Cerrar</button></div>
+  <div><button id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button><input id="hrs" type="range" min="0" max="48" step="0.1" value="0"><button id="plus">+1 h</button></div>
+ </div>
+</section>
+
+</main>
+
+<dialog id="menu" class="info" tabindex="-1" autofocus aria-labelledby="mh">
+ <div class="bar"><h2 id="mh">Menú</h2><button class="x" data-close aria-label="Cerrar"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <div class="list"><button id="swap">Cambiar de ramo <span id="mramo"></span></button><button data-open="hour">Hora de cuidado <span id="mhour"></span></button><button data-open="rem">Recordatorio</button></div>
+ <button id="opensim"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/></svg>Simulador</button>
+</dialog>
+<dialog id="hour" class="info" tabindex="-1" autofocus aria-labelledby="oh">
+ <div class="bar"><h2 id="oh">¿A qué hora quieres el recordatorio?</h2><button class="x" data-close aria-label="Cerrar"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <form><div class="time"><span aria-hidden="true"></span><input type="time" required aria-label="Hora del recordatorio"></div><button></button></form>
+</dialog>
+<dialog id="rem" class="info" tabindex="-1" autofocus aria-labelledby="rh">
+ <div class="bar"><h2 id="rh"></h2><button class="x" data-close aria-label="Cerrar"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+ <p id="rp"></p>
+ <div class="acts"><button id="ics" class="main" hidden>Añadir al calendario</button><a id="gcal" class="btn" target="_blank" rel="noopener">Abrir en Google Calendar</a><button id="snd" aria-pressed="false">Activar sonido aquí</button><button id="skip" hidden>Ahora no</button></div>
+
+</dialog>
+<dialog id="dlg" tabindex="-1" aria-labelledby="sh" aria-describedby="sp">
+ <div id="step"><div id="dots" role="img"><i></i><i></i></div><h2 id="sh" aria-live="polite"></h2><p id="sp"></p><div id="sw"><i></i><span></span><button></button></div></div>
+ <button id="dx" class="x" aria-label="Salir sin terminar"><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</dialog>
+
+<script>
+{
+addEventListener('keydown',()=>document.documentElement.classList.add('kb'),true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
+const $=i=>document.getElementById(i), H=36e5, EARLY=3*H;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Tiempo y estado ---------- */
+const KEY='ramo-vivo-2';
+let hm=[10,0];   // hora de cuidado elegida
+const clock=()=>hm[0]+':'+String(hm[1]).padStart(2,'0'), at=()=>(hm[0]===1?'a la ':'a las ')+clock();
+const setHM=v=>{const m=/^([01]\d|2[0-3]):([0-5]\d)/.exec(v||'');if(m)hm=[+m[1],+m[2]];return !!m};
+const ten=(t,d=0)=>{const x=new Date(t);x.setDate(x.getDate()+d);x.setHours(hm[0],hm[1],0,0);return +x};
+const lastTen=t=>ten(t)<=t?ten(t):ten(t,-1);
+const nextTen=t=>ten(t)>t?ten(t):ten(t,1);
+/* Cada cuidado cubre una cita concreta y se puede marcar desde 3 h antes. */
+const slot=t=>nextTen(t)-EARLY<=t?nextTen(t):lastTen(t);
+let st={care:lastTen(Date.now()),done:[0,0],at:0,prev:0,skip:0,hour:'',days:0,last:0};   // primera visita: se cuidó en la última cita
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.care>0&&Array.isArray(s.done))st={at:0,prev:0,skip:0,hour:'',days:0,last:0,...s};setHM(st.hour)}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+let off=0, sim=null, playing=false, sound=false, shown=null;   // sim: cuidados simulados, no se guardan
+const time=()=>Date.now()+off*H;
+const cur=()=>sim||st;
+const covered=t=>cur().care>=slot(t)-EARLY||slot(t)<=cur().skip;   // skip: al cambiar la hora no cuentan las citas ya pasadas
+const marks=t=>cur().at>Math.max(cur().care,slot(t)-EARLY)&&cur().at<=t+1000?cur().done:[0,0];   // gestos a medias
+const droop=h=>h<=24?.84*Math.pow(Math.max(h,0)/24,1.05):Math.min(1,.84+.16*(h-24)/24);
+const span=ms=>{const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h>=1?`${h} h${m%60&&h<10?` ${m%60} min`:''}`:`${m} min`};
+const days=(a,b)=>Math.round((new Date(a).setHours(12,0,0,0)-new Date(b).setHours(12,0,0,0))/864e5);
+
+const put2=x=>{const e=$('okay').lastElementChild;if(e.textContent!==x)e.textContent=x};
+function tick(){
+  const t=time(), c=cur().care, ok=covered(t), late=!ok&&slot(t)<=t, w=droop((t-c)/H);
+  const to=ok?ten(slot(t),1):slot(t), d=marks(t);
+  const put=(i,x)=>{if($(i).textContent!==x)$(i).textContent=x};
+  if(late){const m=Math.max(nextTen(c+EARLY),cur().skip?ten(cur().skip,1):0),n=days(t,m);
+    put('clock','Toca ahora');put('mood',`Pendiente desde ${n<1?'hoy':n<2?'ayer':`hace ${n} días`} ${at()}`)}
+  else{put('clock',days(to,t)>1?'Pasado mañana, '+clock():(days(to,t)?'Mañana ':'Hoy ')+at());
+    const k=cur();put('mood',`Dentro de ${span(to-t)}. `+(k.days>1&&days(slot(t),k.last)<2?k.days+' días seguidos':w<.1?'Está recién cuidado':w<.3?'Sigue fresco':w<.6?'Empieza a inclinarse':'Ya tiene sed'))}
+
+  $('stage').classList.toggle('due',late);$('clock').classList.toggle('long',$('clock').textContent.startsWith('Pasado'));
+  put('when',off?`+${off.toFixed(off%1?1:0).replace('.',',')} h`:'');
+  const did=ok&&cur().last>0&&days(slot(t),cur().last)===0;   // cuidado de verdad en esta cita
+  $('care').hidden=did;$('okay').hidden=!did;put2('Cuidado '+(days(c,t)?'ayer':'hoy'));
+  document.title=late?'Toca cuidar el ramo':'El ramo vivo';
+  if(late&&shown!==slot(t)){chime();shown=slot(t)}
+  if(!late)shown=0;
+  return w*(1-.25*(d[0]+d[1]));   // con cada gesto el ramo ya se levanta un poco
+}
+function done(i){
+  if(off&&!sim)sim={...st};
+  const o=cur(), t=time(), d=[...marks(t)];
+  d[i]=1; o.done=d; o.at=t;
+  if(d[0]&&d[1]){const n=o.last?days(slot(t),o.last):9;o.was=[o.days,o.last];if(n>0){o.days=n===1?o.days+1:1;o.last=slot(t)}o.prev=o.care;o.care=t;o.done=[0,0];o.at=0}
+  if(o===st)save(); tick();
+}
+
+/* ---------- Panel de cuidados ---------- */
+const dlg=$('dlg');
+const STEPS=[['Corta el tallo','1 o 2 cm, en diagonal y con tijeras limpias.','Tallo cortado'],['Cambia el agua','Vacía el jarrón, acláralo y llénalo con agua fresca.','Agua cambiada']];
+const ICON=['<path d="M5 12h14M13 6l6 6-6 6"/>','<path d="M5 12.5l4.5 4.5L19 7.5"/>'];
+const sw=$('sw'), knob=sw.querySelector('button'), label=sw.querySelector('span');
+let joy=0, step=0, x=0, from=null, full=false, next=0;
+const far=()=>sw.clientWidth-64;
+const put=v=>{x=v;sw.style.setProperty('--x',v+'px')};
+const fill=v=>{full=v;sw.classList.toggle('ok',v);label.textContent=v?STEPS[step][2]:'Desliza al terminar';knob.setAttribute('aria-label',v?STEPS[step][2]:STEPS[step][0]+': marcar como hecho');knob.setAttribute('aria-disabled',v);
+  knob.innerHTML=`<svg class="l" viewBox="0 0 24 24" aria-hidden="true">${ICON[+v]}</svg>`;put(v?far():0)};
+/* Encuadre: lleva el pie del ramo a un punto fijo de la pantalla, a otra escala */
+function frame(){
+  const f=$('fit').getBoundingClientRect(), w=$('pic').offsetWidth, h=$('pic').offsetHeight, side=innerHeight<=480&&innerWidth>innerHeight;
+  const X=innerWidth*(side?.26:.5), Y=side?innerHeight*.68:innerHeight-$('step').offsetHeight-38, k=$('pic').style;
+  const fit=Math.min((Y-(side?8:16))/(h*.93),(side?innerWidth*.48:innerWidth)/w*.98);   // el ramo siempre entero
+  const S=Math.min(.88,fit*.94);k.setProperty('--s',S.toFixed(3));
+  k.setProperty('--tx',X+w*S*.05-(f.left+f.width/2+w*.05)+'px'); k.setProperty('--ty',Y-(f.top+f.height/2+h*.46)+'px');
+
+}
+function load(i){step=i;from=null;const [a,b]=STEPS[i];sw.classList.remove('free');fill(false);
+  $('sh').textContent=a;$('sp').textContent=b;
+  [...$('dots').children].forEach((e,j)=>e.className=j===i?'on':j<i?'did':'');$('dots').setAttribute('aria-label',`Paso ${i+1} de 2`);
+  $('step').classList.remove('in');void $('step').offsetWidth;$('step').classList.add('in');frame()}
+function win(){ if(full)return;
+  sw.classList.add('free');fill(true);navigator.vibrate?.(18);done(step);
+  const left=marks(time()).indexOf(0), all=covered(time())&&!cur().at;   // al completar los dos, los gestos a medias se vacían
+  next=setTimeout(()=>all?finish():load(left),850)}
+knob.onpointerdown=e=>{if(full)return;from=e.clientX;sw.classList.remove('free');knob.setPointerCapture(e.pointerId)};
+knob.onpointermove=e=>{if(from!==null)put(Math.max(0,Math.min(far(),e.clientX-from)))};
+knob.onpointerup=()=>{if(from===null)return;from=null;if(x>far()*.75)win();else{sw.classList.add('free');put(0)}};
+knob.onpointercancel=()=>{from=null;sw.classList.add('free');if(!full)put(0)};
+knob.onclick=e=>{if(e.detail===0)win()};   // teclado y lector de pantalla
+knob.onkeydown=e=>{if(e.key==='ArrowRight')win()};
+/* Al terminar se cierra el panel, el ramo se levanta despacio y durante unos segundos se puede deshacer */
+let bye=0;
+const calmDown=()=>{clearTimeout(bye);$('undo').hidden=true;$('stage').classList.remove('joy')};
+function finish(){joy=performance.now()+3600;dlg.close();$('undo').hidden=false;$('stage').classList.add('joy');$('undo').focus({preventScroll:true});clearTimeout(bye);
+  bye=setTimeout(()=>{const f=document.activeElement===$('undo');calmDown();if(f)($('care').hidden?$('burger'):$('care')).focus({preventScroll:true})},8000)}
+function open(){clearTimeout(next);calmDown();stop();document.body.classList.add('caring');
+  if(!dlg.open)dlg.showModal();knob.focus({preventScroll:true});rot.ty=rot.tx=0;load(Math.max(0,marks(time()).indexOf(0)))}
+dlg.onclose=()=>{rot.drag=null;clearTimeout(next);document.body.classList.remove('caring')};
+/* Menú, hora y Recordatorio; mientras están abiertos el ramo se queda quieto, para no recalcular el desenfoque */
+const info=()=>!!document.querySelector('.info[open]');
+const outside=(d,e)=>{const b=d.getBoundingClientRect();return e.target===d&&(e.clientY<b.top||e.clientX<b.left||e.clientX>b.right||e.clientY>b.bottom)};
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const d=$(b.dataset.open);if($('menu').open)$('menu').close();stop();offer(false);d.showModal();if(d.id==='hour')spin();d.focus()});
+document.querySelectorAll('.info').forEach(d=>{d.onclick=e=>{if(outside(d,e)||e.target.closest('[data-close]'))d.close()}});
+$('care').onclick=open; $('dx').onclick=()=>dlg.close();
+$('undo').onclick=()=>{const o=cur();o.care=o.prev||ten(slot(time()),-1);o.done=[0,0];o.at=0;[o.days,o.last]=o.was||[0,0];joy=0;if(o===st)save();calmDown();tick();$('care').focus({preventScroll:true})};
+addEventListener('resize',()=>{if(dlg.open){frame();put(full?far():0)}});
+/* Hora: el valor se ve en grande y el móvil abre su propio selector */
+const two=n=>String(n).padStart(2,'0'), hhmm=()=>hm.map(two).join(':');
+const times=[...document.querySelectorAll('.time')].map(b=>{const i=b.querySelector('input'),s=b.querySelector('span'),go=b.parentElement.querySelector('button'),show=()=>{const v=(i.value||hhmm()).replace(/^0/,'');s.textContent=v;go.textContent='Avísame a la'+(v.startsWith('1:')?' ':'s ')+v};
+  i.oninput=i.onchange=show;i.onblur=()=>{if(!i.value)i.value=hhmm();show()};return()=>{i.value=hhmm();show()}});
+function spin(){times.forEach(f=>f())}
+/* Guarda la hora; devuelve si ha cambiado y si ya había otra */
+function keep(v){const old=st.hour;if(!setHM(v||hhmm()))return null;const now=hhmm(),changed=now!==old;
+  if(changed){st.hour=now;st.skip=lastTen(Date.now());st.done=[0,0];st.at=0;sim=null}
+  save();label24();simOff();return changed?{moved:!!old}:null}
+const remind=c=>{if(c){offer(true,c.moved);$('rem').showModal()}};
+document.querySelector('#hour form').onsubmit=e=>{e.preventDefault();const c=keep(e.target.querySelector('input').value);$('hour').close();remind(c)};
+function setOff(v){off=Math.min(48,Math.max(0,v));$('hrs').value=off;if(!off||(sim&&sim.care>time()+1000))sim=null;tick()}
+const face=v=>{playing=v;$('play').setAttribute('aria-label',v?'Pausar':'Reproducir');$('play').querySelector('path').setAttribute('d',v?'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z':'M7 4.5v15l12-7.5z')};
+const stop=()=>face(false);
+$('hrs').oninput=e=>{stop();setOff(+e.target.value)};
+$('plus').onclick=()=>{stop();setOff(Math.round(off*10)/10+1)};
+const simOff=()=>{stop();setOff(0);$('sim').hidden=true};
+$('now').onclick=()=>{simOff();$('burger').focus()};
+/* El simulador es para enseñarlo: se abre manteniendo pulsado el título */
+let hold=0, held=false;
+$('hello').onpointerdown=()=>{held=false;hold=setTimeout(()=>{if(intro())return;held=true;navigator.vibrate?.(12);calmDown();$('sim').hidden=false},600)};
+$('opensim').onclick=()=>{$('menu').close();calmDown();$('sim').hidden=false;$('hrs').focus({preventScroll:true})};   // provisional, para revisar
+$('hello').onpointerup=$('hello').onpointerleave=$('hello').onpointercancel=()=>clearTimeout(hold);
+$('hello').oncontextmenu=e=>e.preventDefault();
+$('play').onclick=()=>{if(playing)return stop();if(off>=48)setOff(0);face(true)};
+
+/* ---------- Aviso sonoro y calendario ---------- */
+let ac;
+function chime(){ if(!sound||!ac)return;
+  [659,784,988].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.4)})}
+$('snd').onclick=()=>{sound=!sound;try{ac||=new (window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
+  $('snd').setAttribute('aria-pressed',sound);$('snd').textContent=sound?'Sonido activado':'Activar sonido aquí';chime()};
+const day=m=>{const x=new Date(nextTen(Date.now())+m*6e4),p=n=>String(n).padStart(2,'0');return `${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`};
+const T='Flores: cortar el tallo y cambiar el agua', D='Corta 1 o 2 cm en diagonal y pon agua fresca.';
+/* El mismo panel sirve desde el menú y como último paso al guardar la hora */
+function offer(after,moved){
+  $('rh').textContent=(after?'¿Te avisamos ':'Que suene ')+at()+(after?'?':'');
+  $('rp').textContent=after?'Añádelo al calendario y te llegará el aviso cada día, aunque esta página esté cerrada.'+(moved?' Si ya tenías el evento con la hora anterior, bórralo.':'')
+    :'El calendario te avisa cada día, aunque tengas esta página cerrada.';
+  $('snd').hidden=after;$('skip').hidden=!after;$('skip').textContent='Ahora no';
+}
+$('skip').onclick=()=>$('rem').close();
+for(const i of['ics','gcal'])$(i).addEventListener('click',()=>$('skip').textContent='Listo');
+function label24(){$('mhour').textContent=clock();offer(false);
+  $('gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:T,details:D,dates:day(0)+'/'+day(10),recur:'RRULE:FREQ=DAILY',ctz:Intl.DateTimeFormat().resolvedOptions().timeZone})}
+label24();
+const ics=()=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//El ramo vivo//ES','BEGIN:VEVENT','UID:ramo-vivo-diario','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+day(0),'DTEND:'+day(10),'RRULE:FREQ=DAILY','SUMMARY:'+T,'DESCRIPTION:'+D,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+T,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+if(window.claude?.use) claude.use('downloads').then(d=>{ if(!d)return; $('ics').hidden=false;
+  $('ics').onclick=()=>d.save({filename:'ramo-vivo.ics',data:new Blob([ics()],{type:'text/calendar'})}).catch(()=>{}) }).catch(()=>{});
+else if(window.top===window){$('ics').hidden=false;$('ics').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics()],{type:'text/calendar'}));a.download='ramo-vivo.ics';a.click()}}
+
+
+/* ---------- Ramo: cada flor es una malla que se dobla por su tallo ----------
+   Los demás ramos traen sus huesos en su propio archivo.
+   s: tallo de la base a la punta · a: giro máximo en radianes (+ derecha, - izquierda)
+   p: dónde dobla (alto = solo cerca de la flor) · k: cuánto encoge la flor */
+const AUTOR=[
+ ['base'],
+ ['lf',[290,812, 245,700, 218,570, 226,450, 256,362],-1.6,1.1,.02],
+ ['d1',[622,905, 602,780, 595,640, 590,480, 576,345],-1.45,1.15,.05],
+ ['d2',[705,945, 722,840, 745,720, 785,610, 812,530],1.5,1.1,.05],
+ ['gl',[318,985, 235,900, 150,830, 70,775, 0,735],-.9,1.05,.04],
+ ['s1',[790,985, 880,890, 960,770, 1020,650, 1060,560],.5,1.2,0],
+ ['s2',[835,1090, 900,1110, 960,1150, 1012,1230],.5,1.1,0],
+ ['gA',[512,895, 503,830, 494,765, 480,705, 457,655],-2.35,2.3,.07],
+ ['gC',[604,955, 597,910, 583,866],1,1.1,.06],
+ ['gD',[531,1074, 529,1035, 525,998],.32,1,.03],
+ ['gB',[497,1076, 487,1010, 465,955, 438,916],-1.45,1.35,.07],
+ ['r1',[661,1094, 665,1062, 690,1043, 724,1047],.62,1.2,.06],
+ ['r2',[668,1190, 680,1225, 690,1260],.42,1,.05],
+ ['da',[585,1270, 560,1225, 535,1180],-.4,1,.03]];
+const VX=-110,VY=270,VW=1325,VH=1418,N=48;
+const DEEP=400,CX=600,CY=1050,EYE=3000,MAXY=.8,MAXX=.32; // relieve, eje de giro, cámara y topes de giro
+const rot={y:0,x:0,vy:0,ty:0,tx:0,drag:null,used:false};
+const rib=q=>{ // Catmull-Rom remuestreada a N tramos iguales
+  const P=[];for(let i=0;i<q.length;i+=2)P.push([q[i],q[i+1]]);const R=[];
+  for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],d=P[i+2]||c;
+    for(let j=0;j<30;j++){const t=j/30;R.push([0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)))}}
+  R.push(P.at(-1));const S=[0];for(let i=1;i<R.length;i++)S.push(S[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
+  const O=[];let j=0;for(let i=0;i<=N;i++){const s=S.at(-1)*i/N;while(j<S.length-2&&S[j+1]<s)j++;const f=(s-S[j])/(S[j+1]-S[j]);O.push([R[j][0]+(R[j+1][0]-R[j][0])*f,R[j][1]+(R[j+1][1]-R[j][1])*f])}
+  return O};
+const cv=$('cv');
+const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true,alpha:true});
+const img=src=>new Promise((r,x)=>{const i=new Image();i.onload=()=>r(i);i.onerror=x;i.src=src});
+/* ---------- Catálogo (id, archivo, nombre, flores, tono de fondo): cada ramo se descarga solo cuando hace falta ---------- */
+const CAT=[['autor','flores.js','De autor','Dalias, gerberas y delphinium','#edf3fb'],['peonias','peonias.js','Romántico','Peonías y viburno','#fdf0f2'],['silvestre','silvestre.js','Silvestre','Flores de campo y manzanilla','#f0f5e9'],['gerberas','gerberas.js','Alegre','Gerberas de colores','#fef3e6']];
+const MINE='ramo-vivo-ramo';
+let mine=0, seenAt=0;   // el elegido y el que se está viendo
+try{mine=Math.max(0,CAT.findIndex(c=>c[0]===localStorage.getItem(MINE)))}catch{}
+seenAt=mine;
+const files={};
+const fetchRamo=i=>files[i]||=new Promise((ok,no)=>{const s=document.createElement('script');s.src=CAT[i][1];s.onload=ok;s.onerror=()=>{delete files[i];no(Error(CAT[i][1]))};document.head.append(s)})
+  .then(()=>{const id=CAT[i][0],set=id==='autor'?FLORES:RAMOS[id],bones=id==='autor'?AUTOR:Object.entries(set).map(([n,f])=>f.bone?[n,...f.bone]:[n]);
+    return Promise.all(bones.map(b=>img(set[b[0]].src))).then(ims=>({set,bones,ims}))});
+let moving=false, calmAt=0;   // carrusel en marcha y desde cuándo está quieto
+let paint=null;   // lo define el motor: pone en pantalla el ramo i
+/* ---------- Giro: arrastrar, flechas o doble toque para volver al frente ---------- */
+const lim=(v,m)=>Math.max(-m,Math.min(m,v));
+const TURN='ramo-vivo-giro';
+const used=()=>{rot.used=true;$('hint').style.opacity=0;try{localStorage.setItem(TURN,1)}catch{}};
+try{if(localStorage.getItem(TURN))$('hint').style.opacity=0}catch{}
+cv.onpointerdown=dlg.onpointerdown=e=>{if(e.target!==e.currentTarget)return;rot.drag={x:e.clientX,y:e.clientY,ry:rot.y,rx:rot.x};rot.ty=rot.y;rot.tx=rot.x;e.target.setPointerCapture(e.pointerId);rot.used=true};
+cv.onpointermove=dlg.onpointermove=e=>{const d=rot.drag;if(!d)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)used();const k=2.1/cv.clientWidth;rot.ty=lim(d.ry+(e.clientX-d.x)*k,MAXY);rot.tx=lim(d.rx-(e.clientY-d.y)*k*.6,MAXX)};
+cv.onpointerup=cv.onpointercancel=dlg.onpointerup=dlg.onpointercancel=()=>rot.drag=null;
+cv.ondblclick=()=>{rot.ty=rot.tx=0};
+cv.onkeydown=e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.07],ArrowDown:[0,-.07],Home:0}[e.key];if(k===undefined)return;e.preventDefault();used();
+  if(k===0)rot.ty=rot.tx=0;else{rot.ty=lim(rot.ty+k[0],MAXY);rot.tx=lim(rot.tx+k[1],MAXX)}};
+function turn(dt,t){
+  if(t<joy&&!rot.drag&&!calm){rot.used=true;rot.tx=0;rot.ty=Math.sin((1-(joy-t)/3600)*Math.PI*2)*.42}   // vuelta de celebración // hasta el primer toque, se mece un poco para que se note que gira
+  if(!rot.used)rot.ty=calm||moving?0:Math.sin((t-calmAt)*.0007)*.2;
+  const k=calm?1:1-Math.exp(-dt*12);rot.y+=(rot.ty-rot.y)*k;rot.x+=(rot.tx-rot.x)*k;
+  $('pic').style.setProperty('--foot',(-Math.sin(rot.y)*48).toFixed(1)+'%')}
+
+let W=0,V=0; // marchitez dibujada y su velocidad (muelle)
+
+{
+  const size=()=>{const r=Math.min(devicePixelRatio||1,3);cv.width=Math.min(1700,cv.clientWidth*r);cv.height=cv.width*VH/VW};
+  if(!gl){const c=cv.getContext('2d');paint=async i=>{const {set,bones,ims}=await fetchRamo(i);size();const k=cv.width/VW;ims.forEach((m,j)=>{const f=set[bones[j][0]];c.drawImage(m,(f.x-VX)*k,(f.y-VY)*k,f.w*k,f.h*k)})}}
+  else{
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}, pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
+  in vec2 p;in vec2 u;in vec2 z;out vec2 v;out float s;uniform vec4 b;uniform vec4 r;uniform vec3 e;
+  void main(){v=u;vec3 q=vec3(p-e.xy,z.x);
+   q=vec3(q.x*r.x+q.z*r.y,q.y,q.z*r.x-q.x*r.y);q=vec3(q.x,q.y*r.z-q.z*r.w,q.z*r.z+q.y*r.w);
+   float k=e.z/(e.z-q.z);vec2 c=q.xy*k+e.xy;s=1.-r.y*clamp(z.y,-1.2,1.2)*.34;
+   gl_Position=vec4((c.x-b.x)/b.z*2.-1.,1.-(c.y-b.y)/b.w*2.,-q.z/2000.,1);}`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#version 300 es
+  precision highp float;in vec2 v;in float s;out vec4 o;uniform sampler2D t;uniform float w,base;
+  void main(){vec4 c=texture(t,v,-.4);if(c.a<.06)discard;vec3 q=c.rgb/c.a;
+   float l=dot(q,vec3(.3,.59,.11)),mx=max(q.r,max(q.g,q.b)),sat=(mx-min(q.r,min(q.g,q.b)))/max(mx,.01);
+   float k=w*w*mix(1.,smoothstep(.1,.3,sat)*(1.-smoothstep(.62,.72,v.y)),base);
+   vec3 dry=l*vec3(1.08,.9,.62);
+   q=mix(q,dry,.42*k);q*=1.-.16*k*(1.-l);
+   q*=s;o=vec4(min(q,1.)*c.a,c.a);}`));
+  gl.linkProgram(pr);gl.useProgram(pr);
+  const U=n=>gl.getUniformLocation(pr,n);gl.uniform4f(U('b'),VX,VY,VW,VH);gl.uniform3f(U('e'),CX,CY,EYE);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  const build=({set,bones,ims})=>bones.map(([n,q,a,p,k],i)=>{
+    const f=set[n],nx=Math.ceil(f.w/10),ny=Math.ceil(f.h/10),zb=atob(f.z),zz=[],R=q&&rib(q),X=[],uv=[],ix=[],D=[];
+    for(let y=0;y<=ny;y++)for(let x=0;x<=nx;x++){const u=x/nx,v=y/ny,px=f.x+u*f.w,py=f.y+v*f.h;uv.push(u,v);X.push(px,py);
+      const Z=(x,y)=>zb.charCodeAt(Math.min(ny,Math.max(0,y))*(nx+1)+Math.min(nx,Math.max(0,x)))/255*DEEP;zz.push(Z(x,y)-DEEP*.6,(Z(x+1,y)-Z(x-1,y))/20);
+      if(R){let bs=0,bd=1e9;for(let j=0;j<N;j++){const A=R[j],B=R[j+1],ex=B[0]-A[0],ey=B[1]-A[1],h=Math.min(1,Math.max(0,((px-A[0])*ex+(py-A[1])*ey)/(ex*ex+ey*ey))),dx=px-A[0]-ex*h,dy=py-A[1]-ey*h,d=dx*dx+dy*dy;if(d<bd){bd=d;bs=j+h}}
+        const j=Math.min(N-1,bs|0),h=bs-j;D.push(bs,px-R[j][0]-(R[j+1][0]-R[j][0])*h,py-R[j][1]-(R[j+1][1]-R[j][1])*h)}
+      if(x<nx&&y<ny){const o=y*(nx+1)+x;ix.push(o,o+1,o+nx+1,o+1,o+nx+2,o+nx+1)}}
+    const va=gl.createVertexArray();gl.bindVertexArray(va);
+    const ub=gl.createBuffer(),zv=gl.createBuffer(),ib=gl.createBuffer(),vb=gl.createBuffer(),pos=new Float32Array(X);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.DYNAMIC_DRAW);
+    const lp=gl.getAttribLocation(pr,'p'),lu=gl.getAttribLocation(pr,'u');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,ub);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);gl.enableVertexAttribArray(lu);gl.vertexAttribPointer(lu,2,gl.FLOAT,false,0,0);
+    const lz=gl.getAttribLocation(pr,'z');gl.bindBuffer(gl.ARRAY_BUFFER,zv);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(zz),gl.STATIC_DRAW);gl.enableVertexAttribArray(lz);gl.vertexAttribPointer(lz,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
+    const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ims[i]);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);for(const e of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,e,gl.CLAMP_TO_EDGE);
+    return{va,bufs:[vb,ub,zv,ib],vb,pos,D,R,a,p,k,tx,n:ix.length,i}});
+  /* Solo hay un ramo en la memoria gráfica: el anterior se libera al cambiar */
+  let L=[], ask=0;
+  paint=async i=>{const me=++ask,d=await fetchRamo(i);if(me!==ask)return false;
+    gl.bindVertexArray(null);for(const l of L){gl.deleteTexture(l.tx);l.bufs.forEach(b=>gl.deleteBuffer(b));gl.deleteVertexArray(l.va)}
+    L=build(d);W=goal;V=0;size();draw(performance.now());return true};
+  const c=new Float32Array(2*(N+1)),an=new Float32Array(N+1);
+  function bend(l,w,t){
+    const {R,D,pos}=l, sway=calm?0:Math.sin(t*.0009+l.i*1.7)*.012;
+    c[0]=R[0][0];c[1]=R[0][1];an[0]=0;
+    for(let j=1;j<=N;j++){const g=(l.a*w+sway)*Math.pow(j/N,l.p),m=(g+an[j-1])/2,ex=R[j][0]-R[j-1][0],ey=R[j][1]-R[j-1][1],C=Math.cos(m),S=Math.sin(m);
+      an[j]=g;c[2*j]=c[2*j-2]+ex*C-ey*S;c[2*j+1]=c[2*j-1]+ex*S+ey*C}
+    for(let i=0,o=0;i<D.length;i+=3,o+=2){const j=Math.min(N-1,D[i]|0),h=D[i]-j,g=an[j]+(an[j+1]-an[j])*h,z=1-l.k*w*(D[i]/N),C=Math.cos(g)*z,S=Math.sin(g)*z,x=D[i+1],y=D[i+2];
+      pos[o]=c[2*j]+(c[2*j+2]-c[2*j])*h+x*C-y*S;pos[o+1]=c[2*j+1]+(c[2*j+3]-c[2*j+1])*h+x*S+y*C}
+  }
+  function draw(t){
+    gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform4f(U_r,Math.cos(rot.y),Math.sin(rot.y),Math.cos(rot.x),Math.sin(rot.x));
+    for(const l of L){gl.clear(gl.DEPTH_BUFFER_BIT); // cada flor se pinta por encima de la anterior
+      gl.bindVertexArray(l.va);gl.bindTexture(gl.TEXTURE_2D,l.tx);
+      if(l.R){bend(l,W,t);gl.bindBuffer(gl.ARRAY_BUFFER,l.vb);gl.bufferSubData(gl.ARRAY_BUFFER,0,l.pos)}
+      gl.uniform1f(U_w,Math.min(1,Math.max(0,W)));gl.uniform1f(U_b,l.R?0:1);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,0)}
+  }
+  const U_w=U('w'),U_b=U('base'),U_r=U('r');
+  const ro=new ResizeObserver(()=>{size();draw(performance.now())});ro.observe(cv);
+  let p=performance.now();
+  const loop=t=>{if(info()){p=t;return requestAnimationFrame(loop)}const dt=Math.min(.05,Math.max(0,(t-p)/1000));p=t;
+    if(playing){setOff(off+dt*3);if(off>=48)stop()}
+    if(calm)W=goal;else{const soft=t<joy;V+=((goal-W)*(soft?5:26)-V*(soft?3.6:8.5))*dt;W+=V*dt}
+    turn(dt,t);draw(t);requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  }
+}
+
+var goal=0;
+/* En la bienvenida el ramo enseña el ciclo entero: se dobla en 6 s, espera y se recupera */
+let hi=performance.now();
+const demo=()=>{const s=(performance.now()-hi)/1000%10;return s<1?0:s<7?(s-1)/6*.95:s<7.6?.95:0};
+const intro=()=>document.body.classList.contains('intro');
+const beat=()=>{const g=tick();goal=intro()?(calm||document.body.dataset.step!=='1'?0:demo()):g};
+const swap=f=>{if(calm||!document.startViewTransition){f();return Promise.resolve()}return document.startViewTransition(f).finished.catch(()=>{})};
+/* Bienvenida en tres pasos: qué es, qué ramo y a qué hora. «Cambiar de ramo» usa solo el segundo */
+let solo=false;
+const cells=CAT.map(([id,,a,b],i)=>{const c=document.createElement('button');c.className='cell';
+  c.innerHTML=`<img src="mini-${id}.webp" alt="" draggable="false"><span>${a}</span>`;c.setAttribute('aria-label',`${a}: ${b.toLowerCase()}`);c.onclick=()=>view(i);$('grid').append(c);return c});
+const tag=()=>{const [,,a,b]=CAT[seenAt];$('vh').textContent=a;$('vp').textContent=b;$('mramo').textContent=CAT[mine][2];
+  cells.forEach((c,i)=>{c.classList.toggle('sel',i===seenAt);if(solo&&i===mine)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});cv.setAttribute('aria-label',`Ramo ${a.toLowerCase()} en 3D que gira al arrastrar o con las flechas: ${b.toLowerCase()}`)};
+let asked=-1, drawn=-1;   // ramo pedido y ramo que ya está en el 3D
+const show=i=>{if(asked===i)return Promise.resolve();asked=i;return paint(i).then(ok=>{if(ok!==false){drawn=i;rot.y=rot.x=0;calmAt=performance.now();place()}}).catch(e=>{asked=-1;console.error(e)})};
+/* Carrusel sin fin: pos es la posición (con decimales) y aim adónde va */
+const rail=$('rail'), n4=CAT.length, mod=i=>((i%n4)+n4)%n4;
+const slides=CAT.map(([id])=>{const m=new Image();m.src=`mini-${id}.webp`;m.alt='';m.draggable=false;rail.append(m);return m});
+const rgb=CAT.map(c=>[1,3,5].map(k=>parseInt(c[4].slice(k,k+2),16)));
+let pos=seenAt, aim=seenAt, grab=null, raf=0;
+const pitch=()=>slides[0].offsetWidth*(innerWidth<700?.71:.82);
+const inRail=()=>intro()&&document.body.dataset.step==='ver';
+function place(){
+  if(!inRail()){$('pic').style.removeProperty('transform');$('pic').style.opacity='';return}
+  const w=pitch();
+  slides.forEach((m,k)=>{let d=mod(k-pos);if(d>n4/2)d-=n4;const a=Math.abs(d),tr=`translateX(${(d*w).toFixed(1)}px) scale(${(1-.2*Math.min(1,a)).toFixed(3)})`,op=a<1?1-.25*a:Math.max(0,.75*(1.75-a)/.75);
+    m.style.transform=tr;m.style.opacity=Math.min(op,1).toFixed(3);m.style.visibility=k===drawn?'hidden':'';
+    if(k===drawn){$('pic').style.transform=tr;$('pic').style.opacity=m.style.opacity}});
+  const i=Math.floor(pos),f=pos-i,A=rgb[mod(i)],B=rgb[mod(i+1)];
+  document.body.style.setProperty('--tint',`rgb(${A.map((v,k)=>Math.round(v+(B[k]-v)*f))})`);
+  const c=mod(Math.round(pos));if(c!==seenAt){seenAt=c;$('sver').classList.add('turn');setTimeout(()=>{tag();$('sver').classList.remove('turn')},calm?0:120)}
+}
+function glide(){cancelAnimationFrame(raf);moving=true;let p=performance.now();
+  const f=t=>{const dt=Math.min(.05,Math.max(0,(t-p)/1000));p=t;if(!inRail()){moving=false;return}
+    if(!grab){pos+=(aim-pos)*(calm?1:1-Math.exp(-dt*11));if(Math.abs(aim-pos)<.002){pos=aim=mod(aim);place();moving=false;calmAt=t;show(mod(aim));return}}
+    place();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const step1=d=>{aim=Math.round(aim)+d;glide()};
+rail.onpointerdown=e=>{grab={x:e.clientX,p:pos,v:0,l:e.clientX,t:e.timeStamp};rail.setPointerCapture(e.pointerId);rot.used=false;glide()};
+rail.onpointermove=e=>{if(!grab)return;const dt=e.timeStamp-grab.t;if(dt>0){grab.v=.6*(e.clientX-grab.l)/dt+.4*grab.v;grab.l=e.clientX;grab.t=e.timeStamp}
+  pos=grab.p-Math.max(-1.4,Math.min(1.4,(e.clientX-grab.x)/pitch()))};
+rail.onpointerup=rail.onpointercancel=e=>{if(!grab)return;const g=grab,dx=e.clientX-g.x,from=Math.round(g.p);grab=null;
+  if(e.type==='pointercancel')aim=Math.round(pos);
+  else if(Math.abs(dx)<8){const b=rail.getBoundingClientRect(),o=e.clientX-b.left-b.width/2;aim=from+(Math.abs(o)>pitch()*.45?Math.sign(o):0)}   // tocar un vecino lo trae al centro
+  else{const quick=Math.abs(g.v)>.3&&Math.sign(g.v)===Math.sign(dx)&&e.timeStamp-g.t<80;aim=Math.abs(pos-from)>.35||quick?from-Math.sign(dx)*Math.max(1,Math.round(Math.abs(pos-from))):from}
+  glide()};
+rail.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();step1(d)}};
+let wheelAt=0;
+rail.onwheel=e=>{if(Math.abs(e.deltaX)<12||Math.abs(e.deltaX)<Math.abs(e.deltaY)||e.timeStamp-wheelAt<450)return;wheelAt=e.timeStamp;step1(Math.sign(e.deltaX))};
+addEventListener('resize',()=>{if(inRail())place()});
+/* Del recuadro a la pantalla entera: primero se carga el ramo y luego crece la miniatura */
+let want=-1;
+async function view(i){want=i;try{await fetchRamo(i)}catch(e){return console.error(e)}
+  if(want!==i||document.body.dataset.step!=='2'||!intro())return;want=-1;seenAt=i;tag();rot.used=false;go('ver')}
+function go(n){want=-1;if(n===3)spin();hi=performance.now();rot.ty=rot.tx=0;
+  return swap(()=>{document.body.classList.add('intro');document.body.dataset.step=n;beat();if(n==='ver')pos=aim=seenAt;show(seenAt);place();cv.tabIndex=n==='ver'?-1:0;document.querySelector(`#s${n} h2`).focus({preventScroll:true})}).then(()=>{if(n===2)CAT.reduce((p,_,i)=>p.then(()=>fetchRamo(i)).catch(()=>{}),Promise.resolve())})}
+const home=()=>swap(()=>{document.body.classList.remove('intro');cv.tabIndex=0;show(seenAt);place();beat();($('care').hidden?$('burger'):$('care')).focus({preventScroll:true})});
+const revert=()=>{if(seenAt!==mine){seenAt=mine;show(mine)}tag()};
+$('start').onclick=()=>{solo=false;tag();go(2)};
+$('swap').onclick=()=>{$('menu').close();stop();calmDown();solo=true;tag();go(2)};
+$('pick').onclick=()=>{seenAt=mine=mod(Math.round(aim));grab=null;moving=false;$('sver').classList.remove('turn');try{localStorage.setItem(MINE,CAT[mine][0])}catch{}tag();solo?home():go(3)};
+$('back').onclick=()=>{const n=document.body.dataset.step;if(n==='3')return go('ver');if(n==='ver')return go(2);revert();solo?home():go(1)};
+$('s3').onsubmit=e=>{e.preventDefault();const c=keep(e.target.querySelector('input').value);try{localStorage.setItem('ramo-vivo-hola-3',1)}catch{}home().then(()=>remind(c))};
+$('hello').onclick=()=>{if(held){held=false;return}if(intro())return;calmDown();simOff();solo=false;go(1)};
+tag();show(mine);
+beat();setInterval(beat,100);
+for(const e of['input','click'])addEventListener(e,beat);
+const seen=()=>{if(!document.hidden)beat()};document.addEventListener('visibilitychange',seen);
+}
+</script>
+</body></html>
